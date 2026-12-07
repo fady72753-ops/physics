@@ -1,0 +1,845 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THERMO LAB | Interactive Physics</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --bg:#080B14;
+ --panel:#111827;
+ --panel2:#161F30;
+ --purple:#A855F7;
+ --purple-light:#D8B4FE;
+ --cyan:#06B6D4;
+ --cyan-light:#67E8F9;
+ --orange:#F97316;
+ --orange-light:#FDBA74;
+ --white:#F8FAFC;
+ --muted:#94A3B8;
+ --border:rgba(255,255,255,.09);
+ --green:#34D399;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+ background:var(--bg);
+ color:var(--white);
+ font-family:'Cairo',sans-serif;
+ overflow-x:hidden;
+}
+body:before{
+ content:"";
+ position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background:
+ radial-gradient(ellipse at 15% 10%,rgba(168,85,247,.13),transparent 38%),
+ radial-gradient(ellipse at 90% 45%,rgba(6,182,212,.09),transparent 35%),
+ radial-gradient(ellipse at 50% 95%,rgba(249,115,22,.06),transparent 35%);
+}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.container{width:min(1150px,92%);margin:auto}
+.en{font-family:'Outfit',sans-serif;direction:ltr}
+nav{
+ position:sticky;top:0;z-index:100;
+ background:rgba(8,11,20,.88);
+ backdrop-filter:blur(18px);
+ border-bottom:1px solid var(--border);
+}
+.nav-inner{
+ min-height:72px;display:flex;align-items:center;
+ justify-content:space-between;gap:15px;
+}
+.logo{font-family:Outfit;font-size:22px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--purple)}
+.nav-links{display:flex;gap:22px;align-items:center}
+.nav-links a{font-size:13px;color:var(--muted);transition:.2s}
+.nav-links a:hover{color:white}
+.nav-btn{
+ background:var(--purple);border:0;color:white;
+ border-radius:10px;padding:9px 16px;font-weight:800;
+}
+.menu-btn{display:none;background:none;color:white;border:0;font-size:25px}
+.hero{
+ min-height:580px;display:grid;place-items:center;
+ text-align:center;padding:85px 0 70px;position:relative;
+}
+.hero-tag{
+ display:inline-flex;gap:8px;align-items:center;
+ padding:8px 16px;border:1px solid rgba(168,85,247,.35);
+ border-radius:50px;color:var(--purple-light);
+ background:rgba(168,85,247,.09);font-size:12px;
+}
+.hero h1{
+ font-family:Outfit;font-size:clamp(48px,8vw,88px);
+ font-weight:900;line-height:1.05;margin:25px 0;
+ letter-spacing:-3px;
+}
+.hero h1 span{
+ background:linear-gradient(90deg,var(--purple),var(--cyan),var(--orange));
+ -webkit-background-clip:text;color:transparent;
+}
+.hero p{max-width:650px;margin:auto;color:var(--muted);line-height:2;font-size:16px}
+.hero-actions{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.btn{
+ border:0;border-radius:12px;padding:13px 24px;
+ font-weight:800;transition:.25s;display:inline-flex;
+ align-items:center;justify-content:center;gap:8px;
+}
+.btn:hover{transform:translateY(-3px);filter:brightness(1.15)}
+.primary{background:linear-gradient(110deg,#9333EA,#6D28D9);color:white;box-shadow:0 8px 30px #9333EA30}
+.secondary{background:var(--panel2);border:1px solid var(--border);color:white}
+.hero-stats{
+ display:flex;justify-content:center;gap:45px;
+ margin-top:55px;flex-wrap:wrap
+}
+.stat strong{font:700 25px Outfit;display:block}
+.stat small{color:var(--muted)}
+.section{padding:75px 0}
+.section-head{text-align:center;margin-bottom:40px}
+.eyebrow{color:var(--purple-light);font:700 12px Outfit;letter-spacing:2px}
+.section-head h2{font-size:clamp(27px,4vw,39px);margin:10px 0}
+.section-head p{color:var(--muted);font-size:14px;line-height:2}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.concept-card{
+ min-height:330px;perspective:1000px;cursor:pointer;
+}
+.card-inner{
+ width:100%;height:100%;min-height:330px;position:relative;
+ transition:transform .7s;transform-style:preserve-3d;
+}
+.concept-card.flipped .card-inner{transform:rotateY(180deg)}
+.card-face{
+ position:absolute;inset:0;backface-visibility:hidden;
+ border:1px solid var(--border);border-radius:22px;
+ padding:28px;background:linear-gradient(145deg,#151E30,#0E1421);
+ display:flex;flex-direction:column;justify-content:space-between;
+ overflow:hidden;
+}
+.card-face:after{
+ content:"";position:absolute;width:170px;height:170px;
+ border-radius:50%;filter:blur(70px);opacity:.17;
+ top:-50px;left:-40px;background:var(--accent);
+}
+.card-back{transform:rotateY(180deg);justify-content:center;gap:15px}
+.purple{--accent:var(--purple)}
+.cyan{--accent:var(--cyan)}
+.orange{--accent:var(--orange)}
+.symbol{
+ font:900 58px Outfit;color:var(--accent);
+ text-shadow:0 0 35px var(--accent);
+}
+.card-face h3{font-size:22px;margin-bottom:5px}
+.card-face .en-title{font:500 13px Outfit;color:var(--muted)}
+.card-face p{font-size:14px;color:var(--muted);line-height:2;margin-top:15px}
+.card-foot{font-size:12px;color:var(--accent);margin-top:20px}
+.formula{
+ direction:ltr;text-align:center;font:700 23px Outfit;
+ padding:15px;border-radius:12px;background:#080B14;
+ color:var(--accent);margin:5px 0;
+}
+.chain{
+ display:flex;justify-content:center;align-items:center;
+ gap:14px;flex-wrap:wrap;margin-top:35px;
+}
+.chain-box{
+ border:1px solid var(--border);background:var(--panel);
+ padding:20px 28px;border-radius:18px;text-align:center;
+ min-width:145px;transition:.3s;
+}
+.chain-box:hover{transform:translateY(-6px);border-color:var(--accent)}
+.chain-box strong{font:900 34px Outfit;color:var(--accent);display:block}
+.chain-box small{color:var(--muted)}
+.chain-arrow{font:700 25px Outfit;color:var(--muted)}
+.multiply{color:var(--cyan);font-weight:bold}
+.lab-layout{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.panel{
+ background:linear-gradient(145deg,#141E30,#0E1421);
+ border:1px solid var(--border);border-radius:20px;padding:25px;
+}
+.panel h3{font-size:19px;margin-bottom:20px}
+.field{margin-bottom:23px}
+.field-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.field-head label{font-size:14px}
+.field-head strong{font:700 16px Outfit;color:var(--cyan)}
+select{
+ width:100%;background:#080B14;color:white;
+ padding:13px;border:1px solid var(--border);
+ border-radius:10px;font:inherit;
+}
+input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+.material-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.material{
+ background:#080B14;border:1px solid var(--border);
+ border-radius:10px;padding:12px 5px;color:var(--muted);
+ font-size:13px;transition:.2s;
+}
+.material.active{border-color:var(--cyan);color:var(--cyan);background:#06B6D410}
+.lab-results{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.result{
+ border:1px solid var(--border);border-radius:15px;
+ padding:18px;background:#080B14;
+}
+.result.wide{grid-column:span 2}
+.result small{color:var(--muted);display:block;font-size:12px}
+.result strong{font:700 clamp(20px,3vw,29px) Outfit;display:block;margin:8px 0;overflow-wrap:anywhere}
+.result span{font:12px Outfit;color:var(--muted)}
+.result.purple strong{color:var(--purple-light)}
+.result.cyan strong{color:var(--cyan-light)}
+.result.orange strong{color:var(--orange-light)}
+.explanation{
+ margin-top:17px;padding:15px;background:#06B6D410;
+ border:1px solid #06B6D430;border-radius:12px;
+ color:var(--cyan-light);font-size:13px;line-height:2;
+}
+.reset{width:100%;margin-top:17px}
+.beaker-area{
+ height:230px;display:flex;justify-content:center;
+ align-items:end;gap:20px;padding-bottom:15px;
+}
+.beaker{
+ width:100px;height:140px;border:3px solid #67E8F966;
+ border-top:0;border-radius:5px 5px 20px 20px;
+ position:relative;overflow:hidden;transform:perspective(200px) rotateX(-3deg);
+}
+.water{
+ position:absolute;bottom:0;width:100%;
+ background:linear-gradient(0deg,#0891B2,#22D3EE);
+ transition:height .4s;
+ opacity:.8;
+}
+.water:before{
+ content:"";position:absolute;top:-5px;width:100%;height:10px;
+ background:#67E8F9;border-radius:50%;
+}
+.beaker-label{text-align:center;font:12px Outfit;color:var(--muted);margin-top:10px}
+.comparison{overflow-x:auto;border:1px solid var(--border);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:650px;text-align:center}
+th,td{padding:17px 12px;border-bottom:1px solid var(--border);font-size:13px}
+th{background:#151E30;color:var(--white)}
+td{color:var(--muted)}
+tr:last-child td{border:0}
+.quiz-box{max-width:750px;margin:auto}
+.quiz-progress{height:7px;background:#202A3C;border-radius:20px;overflow:hidden;margin-bottom:25px}
+.quiz-progress div{height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));width:0;transition:.3s}
+.question{font-size:20px;line-height:1.8;margin-bottom:20px}
+.answers{display:grid;gap:12px}
+.answer{
+ text-align:right;background:#0B1120;color:white;
+ border:1px solid var(--border);padding:15px 18px;
+ border-radius:12px;font-size:14px;transition:.2s;
+}
+.answer:hover{border-color:var(--purple)}
+.answer.correct{border-color:var(--green);background:#34D39912}
+.answer.wrong{border-color:#F87171;background:#F8717112}
+.feedback{padding:15px;border-radius:12px;margin-top:17px;line-height:1.9;font-size:14px;display:none}
+.feedback.show{display:block}
+.quiz-controls{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px}
+footer{border-top:1px solid var(--border);padding:35px 0;text-align:center;color:var(--muted);font-size:13px}
+footer strong{font:800 20px Outfit;color:white}
+.reveal{opacity:0;transform:translateY(25px);transition:.65s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.toast{
+ position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+ background:#182338;padding:12px 20px;border-radius:12px;
+ border:1px solid var(--border);z-index:200;display:none;
+}
+@media(max-width:800px){
+ .nav-links{display:none;position:absolute;top:72px;right:0;left:0;background:#0D1422;padding:20px;flex-direction:column;align-items:stretch}
+ .nav-links.open{display:flex}
+ .menu-btn{display:block}
+ .cards{grid-template-columns:1fr}
+ .lab-layout{grid-template-columns:1fr}
+ .hero{min-height:500px}
+ .chain-arrow{transform:rotate(90deg)}
+ .concept-card,.card-inner{min-height:300px}
+}
+@media(max-width:450px){
+ .hero h1{letter-spacing:-1px}
+ .hero-stats{gap:22px}
+ .section{padding:55px 0}
+ .panel{padding:17px}
+ .result{padding:12px}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+ <div class="container nav-inner">
+  <a href="#" class="logo">THERMO<span>LAB.</span></a>
+  <div class="nav-links" id="navLinks">
+   <a href="#concepts">المفاهيم</a>
+   <a href="#chain">سلسلة القوانين</a>
+   <a href="#lab">المعمل</a>
+   <a href="#comparison">المقارنة</a>
+   <a href="#quiz">الاختبار</a>
+  </div>
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  <a href="#lab" class="nav-btn">ابدأ التجربة ↗</a>
+ </div>
+</nav>
+
+<header class="hero container">
+ <div>
+  <div class="hero-tag">✦ INTERACTIVE PHYSICS EXPERIENCE</div>
+  <h1>UNDERSTAND<br><span>THERMAL ENERGY</span></h1>
+  <p>
+   اكتشف الفرق بين الحرارة النوعية والسعة الحرارية وكمية الحرارة.
+   لا تحفظ القوانين فقط، بل افهمها من خلال التجارب والمحاكاة التفاعلية.
+  </p>
+  <div class="hero-actions">
+   <a href="#concepts" class="btn primary">ابدأ رحلة التعلم ✦</a>
+   <a href="#lab" class="btn secondary">افتح المعمل 🧪</a>
+  </div>
+  <div class="hero-stats">
+   <div class="stat"><strong>03</strong><small>مفاهيم أساسية</small></div>
+   <div class="stat"><strong>01</strong><small>معمل تفاعلي</small></div>
+   <div class="stat"><strong>100%</strong><small>تعلم بالممارسة</small></div>
+  </div>
+ </div>
+</header>
+
+<main>
+
+<!-- CONCEPTS -->
+<section class="section container" id="concepts">
+ <div class="section-head reveal">
+  <div class="eyebrow">01 / DISCOVER</div>
+  <h2>اكتشف المفاهيم الثلاثة</h2>
+  <p>كل مفهوم له وظيفة مختلفة. اضغط على البطاقة لتكتشف التفاصيل.</p>
+ </div>
+
+ <div class="cards">
+
+  <div class="concept-card purple reveal" onclick="flip(this)">
+   <div class="card-inner">
+    <div class="card-face">
+     <div>
+      <div class="symbol">c</div>
+      <h3>الحرارة النوعية</h3>
+      <div class="en-title">SPECIFIC HEAT CAPACITY</div>
+      <p>بصمة المادة: خاصية تحدد كمية الطاقة اللازمة لتسخين كيلوجرام واحد من المادة درجة واحدة.</p>
+     </div>
+     <div class="card-foot">اضغط لاكتشاف القانون ↻</div>
+    </div>
+    <div class="card-face card-back">
+     <h3>القانون الأساسي</h3>
+     <div class="formula">c = Q / (m × ΔT)</div>
+     <p>الوحدة: J / (kg·°C)</p>
+     <p>تعتمد على نوع المادة وحالتها الفيزيائية ودرجة حرارتها.</p>
+     <div class="card-foot">معلومة مهمة: لا تعتمد على كتلة العينة.</div>
+    </div>
+   </div>
+  </div>
+
+  <div class="concept-card cyan reveal" onclick="flip(this)">
+   <div class="card-inner">
+    <div class="card-face">
+     <div>
+      <div class="symbol">C<sub style="font-size:25px">th</sub></div>
+      <h3>السعة الحرارية</h3>
+      <div class="en-title">HEAT CAPACITY</div>
+      <p>حجم الخزان: مقدار الطاقة اللازمة لرفع درجة حرارة الجسم بالكامل درجة واحدة.</p>
+     </div>
+     <div class="card-foot">اضغط لاكتشاف القانون ↻</div>
+    </div>
+    <div class="card-face card-back">
+     <h3>القانون الأساسي</h3>
+     <div class="formula">Cth = m × c</div>
+     <div class="formula">Cth = Q / ΔT</div>
+     <p>الوحدة: J / °C</p>
+     <p>تزداد بزيادة كتلة الجسم أو بتغير نوع مادته.</p>
+     <div class="card-foot">معلومة مهمة: تخص الجسم بالكامل.</div>
+    </div>
+   </div>
+  </div>
+
+  <div class="concept-card orange reveal" onclick="flip(this)">
+   <div class="card-inner">
+    <div class="card-face">
+     <div>
+      <div class="symbol">Q<sub style="font-size:25px">th</sub></div>
+      <h3>كمية الحرارة</h3>
+      <div class="en-title">THERMAL ENERGY TRANSFER</div>
+      <p>الفاتورة النهائية: إجمالي الطاقة المنتقلة إلى الجسم أو منه خلال التسخين أو التبريد.</p>
+     </div>
+     <div class="card-foot">اضغط لاكتشاف القانون ↻</div>
+    </div>
+    <div class="card-face card-back">
+     <h3>القانون الأساسي</h3>
+     <div class="formula">Qth = m × c × ΔT</div>
+     <p>الوحدة: Joule (J)</p>
+     <p>تعتمد على الكتلة ونوع المادة والتغير في درجة الحرارة.</p>
+     <div class="card-foot">معلومة مهمة: هي طاقة منتقلة.</div>
+    </div>
+   </div>
+  </div>
+
+ </div>
+ <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:20px">
+  ✦ اضغط على أي بطاقة لقلبها وعرض التفاصيل.
+ </p>
+</section>
+
+<!-- CHAIN -->
+<section class="section container" id="chain">
+ <div class="section-head reveal">
+  <div class="eyebrow">02 / CONNECTION</div>
+  <h2>سلسلة الربط الذهني</h2>
+  <p>كيف ننتقل من خاصية المادة إلى إجمالي الطاقة الحرارية؟</p>
+ </div>
+ <div class="chain reveal">
+  <div class="chain-box purple">
+   <strong>c</strong><small>بصمة المادة</small>
+  </div>
+  <div class="chain-arrow">× m →</div>
+  <div class="chain-box cyan">
+   <strong>Cth</strong><small>سعة الجسم</small>
+  </div>
+  <div class="chain-arrow">× ΔT →</div>
+  <div class="chain-box orange">
+   <strong>Qth</strong><small>الطاقة الكلية</small>
+  </div>
+ </div>
+ <div class="panel reveal" style="margin-top:30px;text-align:center">
+  <h3>احفظ التسلسل بطريقة سهلة</h3>
+  <p style="color:var(--muted);line-height:2">
+   ابدأ بالحرارة النوعية c، اضربها في الكتلة m لتحصل على السعة الحرارية Cth،
+   ثم اضرب في فرق الحرارة ΔT لتحصل على كمية الحرارة Qth.
+  </p>
+  <button class="btn primary" onclick="speak('Specific heat multiplied by mass gives heat capacity. Heat capacity multiplied by temperature change gives thermal energy.')">
+   🔊 استمع للشرح بالإنجليزية
+  </button>
+ </div>
+</section>
+
+<!-- LAB -->
+<section class="section container" id="lab">
+ <div class="section-head reveal">
+  <div class="eyebrow">03 / INTERACTIVE LAB</div>
+  <h2>مختبر التسخين الافتراضي</h2>
+  <p>غيّر المادة والكتلة وفرق درجة الحرارة، وشاهد القوانين تعمل أمامك مباشرة.</p>
+ </div>
+
+ <div class="lab-layout reveal">
+  <div class="panel">
+   <h3>⚙️ إعدادات التجربة</h3>
+
+   <div class="field">
+    <div class="field-head"><label>اختر المادة</label></div>
+    <div class="material-options">
+     <button class="material active" data-material="water" onclick="chooseMaterial('water',this)">💧 الماء</button>
+     <button class="material" data-material="aluminum" onclick="chooseMaterial('aluminum',this)">🔩 ألومنيوم</button>
+     <button class="material" data-material="copper" onclick="chooseMaterial('copper',this)">🟠 نحاس</button>
+    </div>
+   </div>
+
+   <div class="field">
+    <div class="field-head">
+     <label>الكتلة (Mass)</label>
+     <strong id="massValue">2 kg</strong>
+    </div>
+    <input type="range" id="mass" min="1" max="10" step="1" value="2" oninput="calculate()">
+    <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:11px">
+     <span>1 kg</span><span>10 kg</span>
+    </div>
+   </div>
+
+   <div class="field">
+    <div class="field-head">
+     <label>فرق درجة الحرارة (ΔT)</label>
+     <strong id="tempValue">10 °C</strong>
+    </div>
+    <input type="range" id="temp" min="1" max="50" step="1" value="10" oninput="calculate()">
+    <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:11px">
+     <span>1°C</span><span>50°C</span>
+    </div>
+   </div>
+
+   <div class="field">
+    <div class="field-head">
+     <label>درجة الحرارة الابتدائية</label>
+     <strong id="initialValue">25 °C</strong>
+    </div>
+    <input type="range" id="initial" min="0" max="80" step="1" value="25" oninput="calculate()">
+   </div>
+
+   <button class="btn secondary reset" onclick="resetLab()">↻ إعادة ضبط التجربة</button>
+  </div>
+
+  <div class="panel">
+   <h3>📊 النتائج المباشرة</h3>
+   <div class="lab-results">
+    <div class="result purple">
+     <small>SPECIFIC HEAT (c)</small>
+     <strong id="cResult">4,184</strong>
+     <span>J / kg·°C</span>
+    </div>
+    <div class="result cyan">
+     <small>HEAT CAPACITY (Cth)</small>
+     <strong id="capResult">8,368</strong>
+     <span>J / °C</span>
+    </div>
+    <div class="result orange wide">
+     <small>THERMAL ENERGY (Qth)</small>
+     <strong id="qResult">83,680</strong>
+     <span>Joule (J)</span>
+    </div>
+   </div>
+
+   <div class="explanation" id="labExplanation">
+    الماء له حرارة نوعية 4184 J/kg°C. عند كتلة 2 kg، تكون سعته الحرارية 8368 J/°C.
+   </div>
+
+   <div style="margin-top:22px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px">
+     <span>مستوى الطاقة الحرارية</span>
+     <strong id="energyPercent" style="color:var(--orange)">20%</strong>
+    </div>
+    <div style="height:10px;background:#202A3C;border-radius:20px;overflow:hidden">
+     <div id="energyBar" style="width:20%;height:100%;background:linear-gradient(90deg,#F97316,#FDBA74);border-radius:20px;transition:.3s"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <div class="panel reveal" style="margin-top:22px">
+  <h3>🧪 شاهد تأثير المتغيرات</h3>
+  <div class="beaker-area">
+   <div>
+    <div class="beaker"><div class="water" id="water1" style="height:35%"></div></div>
+    <div class="beaker-label">قبل التسخين</div>
+   </div>
+   <div style="font-size:28px;color:var(--orange);align-self:center">→</div>
+   <div>
+    <div class="beaker"><div class="water" id="water2" style="height:35%;background:linear-gradient(0deg,#EA580C,#FDBA74)"></div></div>
+    <div class="beaker-label">بعد التسخين</div>
+   </div>
+  </div>
+  <p style="text-align:center;color:var(--muted);font-size:13px;line-height:2">
+   التمثيل البصري يوضح حالة التجربة فقط؛ ارتفاع السائل ليس مقياساً حقيقياً للطاقة.
+  </p>
+ </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="section container" id="comparison">
+ <div class="section-head reveal">
+  <div class="eyebrow">04 / COMPARISON</div>
+  <h2>جدول المقارنة الذكي</h2>
+  <p>اجمع الفروق الأساسية في مكان واحد.</p>
+ </div>
+
+ <div class="comparison reveal">
+  <table>
+   <thead>
+    <tr>
+     <th>وجه المقارنة</th>
+     <th style="color:var(--purple-light)">c</th>
+     <th style="color:var(--cyan-light)">Cth</th>
+     <th style="color:var(--orange-light)">Qth</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr><td>الاسم</td><td>Specific Heat</td><td>Heat Capacity</td><td>Thermal Energy</td></tr>
+    <tr><td>القانون</td><td>Q / mΔT</td><td>mc</td><td>mcΔT</td></tr>
+    <tr><td>الوحدة</td><td>J/kg°C</td><td>J/°C</td><td>Joule</td></tr>
+    <tr><td>تعتمد على الكتلة؟</td><td>لا</td><td>نعم</td><td>نعم</td></tr>
+    <tr><td>تعتمد على ΔT؟</td><td>لا مباشرة</td><td>لا مباشرة</td><td>نعم</td></tr>
+    <tr><td>تمثل ماذا؟</td><td>خاصية المادة</td><td>خاصية الجسم</td><td>طاقة منتقلة</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- QUIZ -->
+<section class="section container" id="quiz">
+ <div class="section-head reveal">
+  <div class="eyebrow">05 / BRAIN CHALLENGE</div>
+  <h2>اختبر فهمك</h2>
+  <p>هل أصبحت قادراً على التمييز بين المفاهيم الثلاثة؟</p>
+ </div>
+
+ <div class="panel quiz-box reveal">
+  <div style="display:flex;justify-content:space-between;margin-bottom:13px;font-size:12px;color:var(--muted)">
+   <span id="questionNumber">السؤال 1 من 5</span>
+   <span id="score">النتيجة: 0</span>
+  </div>
+  <div class="quiz-progress"><div id="progress"></div></div>
+  <h3 class="question" id="question">لديك كوب ماء وخزان ماء كبير، أيهما يمتلك حرارة نوعية أكبر؟</h3>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="quiz-controls">
+   <span id="status" style="color:var(--muted);font-size:12px">اختر الإجابة الصحيحة</span>
+   <button class="btn primary" id="nextBtn" onclick="nextQuestion()" disabled>السؤال التالي ←</button>
+  </div>
+ </div>
+</section>
+
+<!-- FINAL -->
+<section class="section container">
+ <div class="panel reveal" style="text-align:center;padding:45px 20px">
+  <div class="eyebrow">YOUR NEXT STEP</div>
+  <h2 style="font-size:30px;margin:12px 0">Now You Understand Heat!</h2>
+  <p style="color:var(--muted);line-height:2;margin-bottom:23px">
+   تذكر دائماً: c هي بصمة المادة، Cth هي سعة الجسم، و Qth هي الطاقة المنتقلة.
+  </p>
+  <a href="#concepts" class="btn primary">↻ ابدأ التعلم من جديد</a>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <strong>THERMO<span style="color:var(--purple)">LAB.</span></strong>
+ <p style="margin-top:10px">Interactive Physics Learning Experience</p>
+ <p style="margin-top:5px">Learn • Explore • Experiment • Understand</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* MATERIAL DATA */
+const materials={
+ water:{name:"الماء",c:4184},
+ aluminum:{name:"الألومنيوم",c:900},
+ copper:{name:"النحاس",c:385}
+};
+
+let currentMaterial="water";
+
+function chooseMaterial(key,button){
+ currentMaterial=key;
+ document.querySelectorAll(".material").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ calculate();
+}
+
+/* LAB CALCULATIONS */
+function calculate(){
+ const mass=Number(document.getElementById("mass").value);
+ const deltaT=Number(document.getElementById("temp").value);
+ const initial=Number(document.getElementById("initial").value);
+
+ const c=materials[currentMaterial].c;
+ const capacity=mass*c;
+ const heat=capacity*deltaT;
+
+ const format=n=>n.toLocaleString("en-US",{maximumFractionDigits:0});
+
+ document.getElementById("massValue").textContent=mass+" kg";
+ document.getElementById("tempValue").textContent=deltaT+" °C";
+ document.getElementById("initialValue").textContent=initial+" °C";
+
+ document.getElementById("cResult").textContent=format(c);
+ document.getElementById("capResult").textContent=format(capacity);
+ document.getElementById("qResult").textContent=format(heat);
+
+ const finalTemp=initial+deltaT;
+ document.getElementById("labExplanation").textContent=
+ `${materials[currentMaterial].name}: الحرارة النوعية = ${format(c)} J/kg°C. 
+ كتلة الجسم ${mass} kg، لذلك السعة الحرارية = ${format(capacity)} J/°C.
+ عند زيادة درجة الحرارة بمقدار ${deltaT}°C، تنتقل طاقة مقدارها ${format(heat)} J.
+ درجة الحرارة النهائية = ${finalTemp}°C.`;
+
+ const percentage=Math.min(100,deltaT*2);
+ document.getElementById("energyBar").style.width=percentage+"%";
+ document.getElementById("energyPercent").textContent=percentage+"%";
+
+ document.getElementById("water1").style.height=
+ Math.max(10,Math.min(90,mass*9))+"%";
+ document.getElementById("water2").style.height=
+ Math.max(10,Math.min(95,mass*9+deltaT*.8))+"%";
+}
+
+function resetLab(){
+ document.getElementById("mass").value=2;
+ document.getElementById("temp").value=10;
+ document.getElementById("initial").value=25;
+ currentMaterial="water";
+ document.querySelectorAll(".material").forEach(b=>{
+  b.classList.toggle("active",b.dataset.material==="water");
+ });
+ calculate();
+}
+
+function flip(card){
+ card.classList.toggle("flipped");
+}
+
+/* QUIZ */
+const questions=[
+ {
+  q:"لديك كوب ماء صغير وخزان ماء كبير. أيهما يمتلك حرارة نوعية أكبر؟",
+  a:["الكوب الصغير","الخزان الكبير","كلاهما يمتلك نفس الحرارة النوعية"],
+  correct:2,
+  why:"صحيح! كلاهما من الماء، ولذلك لهما نفس الحرارة النوعية عند نفس الظروف، رغم اختلاف الكتلة."
+ },
+ {
+  q:"إذا تضاعفت كتلة جسم من نفس المادة، ماذا يحدث للسعة الحرارية؟",
+  a:["تتضاعف","تقل للنصف","لا تتغير"],
+  correct:0,
+  why:"لأن Cth = mc، وعند ثبات c فإن مضاعفة الكتلة تضاعف السعة الحرارية."
+ },
+ {
+  q:"ما وحدة قياس الحرارة النوعية؟",
+  a:["Joule","J/kg°C","J/°C"],
+  correct:1,
+  why:"الحرارة النوعية هي الطاقة اللازمة لتغيير درجة حرارة كيلوجرام واحد درجة واحدة."
+ },
+ {
+  q:"عند زيادة فرق درجة الحرارة فقط، مع ثبات المادة والكتلة، ماذا يتغير؟",
+  a:["c فقط","Cth فقط","Qth فقط"],
+  correct:2,
+  why:"Qth = Cth × ΔT، ولذلك تتغير كمية الحرارة، بينما c و Cth تظلان ثابتتين."
+ },
+ {
+  q:"جسم كتلته 2 kg وحرارته النوعية 500 J/kg°C. ما سعته الحرارية؟",
+  a:["250 J/°C","1000 J/°C","2500 J/°C"],
+  correct:1,
+  why:"Cth = m × c = 2 × 500 = 1000 J/°C."
+ }
+];
+
+let currentQuestion=0;
+let points=0;
+let answered=false;
+
+function showQuestion(){
+ const q=questions[currentQuestion];
+ answered=false;
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("questionNumber").textContent=
+ `السؤال ${currentQuestion+1} من ${questions.length}`;
+ document.getElementById("score").textContent="النتيجة: "+points;
+ document.getElementById("progress").style.width=
+ (currentQuestion/questions.length*100)+"%";
+
+ document.getElementById("feedback").className="feedback";
+ document.getElementById("feedback").textContent="";
+ document.getElementById("status").textContent="اختر الإجابة الصحيحة";
+ document.getElementById("nextBtn").disabled=true;
+ document.getElementById("nextBtn").textContent=
+ currentQuestion===questions.length-1?"عرض النتيجة":"السؤال التالي ←";
+
+ const area=document.getElementById("answers");
+ area.innerHTML="";
+
+ q.a.forEach((answer,index)=>{
+  const btn=document.createElement("button");
+  btn.className="answer";
+  btn.textContent=answer;
+  btn.onclick=()=>selectAnswer(index,btn);
+  area.appendChild(btn);
+ });
+}
+
+function selectAnswer(index,button){
+ if(answered)return;
+ answered=true;
+
+ const q=questions[currentQuestion];
+ const correct=index===q.correct;
+ if(correct)points++;
+
+ document.querySelectorAll(".answer").forEach((btn,i)=>{
+  btn.disabled=true;
+  if(i===q.correct)btn.classList.add("correct");
+  else if(i===index)btn.classList.add("wrong");
+ });
+
+ const feedback=document.getElementById("feedback");
+ feedback.className="feedback show";
+ feedback.style.background=correct?"#34D39912":"#F9731612";
+ feedback.style.border="1px solid "+(correct?"#34D39955":"#F9731655");
+ feedback.innerHTML=
+ (correct?"✓ إجابة صحيحة! ":"✦ ليس تماماً. ")+q.why;
+
+ document.getElementById("score").textContent="النتيجة: "+points;
+ document.getElementById("status").textContent=correct?"ممتاز!":"راجع التفسير";
+ document.getElementById("nextBtn").disabled=false;
+}
+
+function nextQuestion(){
+ if(!answered)return;
+
+ if(currentQuestion<questions.length-1){
+  currentQuestion++;
+  showQuestion();
+ }else{
+  showResult();
+ }
+}
+
+function showResult(){
+ document.getElementById("progress").style.width="100%";
+ document.getElementById("questionNumber").textContent="اكتملت الأسئلة";
+ document.getElementById("question").textContent=
+ points===5?"رائع! لقد أتقنت المفاهيم الثلاثة 🎉":
+ "انتهى الاختبار! نتيجتك "+points+" من 5";
+ document.getElementById("answers").innerHTML="";
+ document.getElementById("feedback").className="feedback show";
+ document.getElementById("feedback").textContent=
+ points>=4?"أداء ممتاز! استمر في تطبيق القوانين.":"راجع البطاقات والمعمل ثم حاول مرة أخرى.";
+ document.getElementById("status").textContent="النتيجة النهائية";
+ const btn=document.getElementById("nextBtn");
+ btn.disabled=false;
+ btn.textContent="إعادة الاختبار ↻";
+ btn.onclick=restartQuiz;
+}
+
+function restartQuiz(){
+ currentQuestion=0;
+ points=0;
+ document.getElementById("nextBtn").onclick=nextQuestion;
+ showQuestion();
+}
+
+/* VOICE */
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  alert("خاصية الصوت غير مدعومة في هذا المتصفح.");
+  return;
+ }
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.lang="en-US";
+ msg.rate=.9;
+ speechSynthesis.speak(msg);
+}
+
+/* MOBILE NAV */
+function toggleMenu(){
+ document.getElementById("navLinks").classList.toggle("open");
+}
+document.querySelectorAll(".nav-links a").forEach(a=>{
+ a.addEventListener("click",()=>{
+  document.getElementById("navLinks").classList.remove("open");
+ });
+});
+
+/* SCROLL ANIMATIONS */
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+  if(entry.isIntersecting){
+   entry.target.classList.add("visible");
+   observer.unobserve(entry.target);
+  }
+ });
+},{threshold:.1});
+
+document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+
+/* INITIALIZE */
+calculate();
+showQuestion();
+</script>
+
+</body>
+</html>
